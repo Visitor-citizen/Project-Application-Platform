@@ -171,6 +171,5 @@ Get-Content runtime\logs\postgres.log -Tail 50
 ## 发布到 GitHub
 
 - 仓库：<https://github.com/Visitor-citizen/Project-Application-Platform>（公开）
-- 根目录 .gitignore 已排除 untime\、pp\backend\.env、.venv、
-ode_modules、dist、日志、证书与数据库等本机内容。
-- 更新后推送：git add -A → git commit -m "更新说明" → git push。
+- 根目录 `.gitignore` 已排除 `runtime\`、`app\backend\.env`、`.venv`、`node_modules`、`dist`、日志、证书与数据库等本机内容。
+- 更新后推送：`git add -A` → `git commit -m "更新说明"` → `git push`。
