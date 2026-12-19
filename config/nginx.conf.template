@@ -1,0 +1,43 @@
+worker_processes  1;
+error_log  logs/nginx-error.log warn;
+pid        logs/nginx.pid;
+
+events {
+    worker_connections  1024;
+}
+
+http {
+    include       mime.types;
+    default_type  application/octet-stream;
+
+    access_log    logs/nginx-access.log;
+    sendfile      on;
+    keepalive_timeout  65;
+    client_max_body_size 32m;
+
+    # 本机入口：与服务器版同一套路由规则（静态资源 + /api 同源反向代理 + SPA 回退）
+    server {
+        listen       {{WEB_PORT}};
+        server_name  localhost 127.0.0.1;
+
+        root   ../../app/frontend/dist;
+        index  index.html;
+
+        location /api/ {
+            proxy_pass http://127.0.0.1:{{API_PORT}};
+            proxy_set_header Host $http_host;
+            proxy_set_header X-Forwarded-Proto $scheme;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_read_timeout 120s;
+        }
+
+        location /assets/ {
+            try_files $uri =404;
+        }
+
+        location / {
+            try_files $uri $uri/ /index.html;
+        }
+    }
+{{HTTPS_SERVER}}
+}

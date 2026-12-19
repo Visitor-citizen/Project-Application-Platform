@@ -1,0 +1,20 @@
+# 运行期数据（数据库、日志、证书、PID、自启产物、本机凭据）
+runtime/
+
+# 本机环境与凭据
+app/backend/.env
+app/backend/.venv/
+*.env.local
+
+# 依赖与构建产物
+app/frontend/node_modules/
+app/frontend/dist/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
