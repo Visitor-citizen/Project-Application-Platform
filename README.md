@@ -7,7 +7,7 @@
 | --- | --- |
 | 本地平台首页（HTTP） | <http://127.0.0.1:8080> |
 | 本地平台首页（HTTPS，自签名证书） | <https://127.0.0.1:8443> |
-| 公网演示（GitHub Pages，启用后生效） | <https://visitor-citizen.github.io/Project-Application-Platform/> |
+| 公网演示（GitHub Pages，静态演示版） | <https://visitor-citizen.github.io/Project-Application-Platform/> |
 | 接口文档 Swagger（本地） | <http://127.0.0.1:8080/api/docs> |
 | OpenAPI JSON（本地） | <http://127.0.0.1:8080/api/openapi.json> |
 
@@ -29,8 +29,8 @@
 
 ## GitHub Pages 公网演示（静态演示版）
 
-启用方式见 [分支管理规范.md](分支管理规范.md)：在仓库 Settings → Pages 选择 `gh-pages` 分支后，
-访问 <https://visitor-citizen.github.io/Project-Application-Platform/>。
+公网演示地址：<https://visitor-citizen.github.io/Project-Application-Platform/>
+（GitHub Pages 已启用，Source 为 `gh-pages` 分支；更新与维护方式见 [分支管理规范.md](分支管理规范.md)）。
 
 GitHub Pages 只能托管静态文件，因此公网演示版是**纯前端 + 浏览器内 Mock API**：
 
