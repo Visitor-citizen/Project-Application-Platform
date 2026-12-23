@@ -4,7 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "vite build"
+    "dev": "vite",
+    "build": "vite build",
+    "build:demo": "vite build --mode demo && node scripts/postbuild-demo.mjs",
+    "preview:demo": "vite preview --mode demo --port 4174",
+    "demo:data": "node scripts/build-demo-data.mjs"
   },
   "dependencies": {
     "@lucide/vue": "1.88.0",

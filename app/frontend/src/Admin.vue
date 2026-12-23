@@ -3,7 +3,9 @@ import { ref, computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { api } from './api';
 import { resource, mutate, say, textStatus, money, date } from './ui';
+import { IS_DEMO } from './demo/flag';
 import Editor from './Editor.vue';
+const demo = IS_DEMO;
 const route = useRoute(),
   key = route.meta.key,
   search = ref(''),
@@ -319,14 +321,14 @@ async function resolve(id) {
           </option>
         </select>
         <button v-if="kind" class="primary" @click="editor(null)">新增</button>
-        <template v-if="key === 'projects'">
+        <template v-if="key === 'projects' && !demo">
           <a class="btn" href="/api/manage/projects/template" download>CSV 模板</a>
           <label class="btn">
             导入 CSV
             <input ref="csv" class="sr-only" type="file" accept=".csv" @change="uploadCsv" />
           </label>
         </template>
-        <a v-if="key === 'logs'" class="btn" href="/api/manage/logs/export" download>导出审计 CSV</a>
+        <a v-if="key === 'logs' && !demo" class="btn" href="/api/manage/logs/export" download>导出审计 CSV</a>
       </div>
       <p v-if="temporary" class="panel mb-4">
         新临时密码

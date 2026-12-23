@@ -1,4 +1,11 @@
+import { IS_DEMO } from './demo/flag';
+
 export async function api(path, options = {}) {
+  if (IS_DEMO) {
+    // GitHub Pages 静态演示：由浏览器内的 Mock API 提供同形状数据
+    const { mockApi } = await import('./demo/mock');
+    return mockApi(path, options);
+  }
   const headers = new Headers(options.headers);
   let body = options.body;
   if (

@@ -1,14 +1,15 @@
-# 科创项目申报辅助平台 · 本机部署（Windows）
+# 科创项目申报辅助平台
 
 本目录是《服务器部署手册》在**当前这台 Windows 电脑**上的完整落地结果：代码已构建、数据库已初始化、
-前后端已启动并通过第 7 节全部验收项。网站现在就可以直接使用。
+前后端已启动并通过第 7 节全部验收项。同时提供一份可公网访问的 **GitHub Pages 静态演示版**。
 
 | 入口 | 地址 |
 | --- | --- |
-| 平台首页（HTTP） | <http://127.0.0.1:8080> |
-| 平台首页（HTTPS，自签名证书） | <https://127.0.0.1:8443> |
-| 接口文档 Swagger | <http://127.0.0.1:8080/api/docs> |
-| OpenAPI JSON | <http://127.0.0.1:8080/api/openapi.json> |
+| 本地平台首页（HTTP） | <http://127.0.0.1:8080> |
+| 本地平台首页（HTTPS，自签名证书） | <https://127.0.0.1:8443> |
+| 公网演示（GitHub Pages，启用后生效） | <https://visitor-citizen.github.io/Project-Application-Platform/> |
+| 接口文档 Swagger（本地） | <http://127.0.0.1:8080/api/docs> |
+| OpenAPI JSON（本地） | <http://127.0.0.1:8080/api/openapi.json> |
 
 ![门户首页](screenshots/portal.png)
 
@@ -25,6 +26,22 @@
 > 演示密码在首次部署时随机生成，写入 `app\backend\.env` 的 `DEMO_PASSWORD`。正式库（`innovation_prod`）已单独创建管理员
 > `admin`，密码写在 `runtime\state.json` 的 `prodAdminPassword`（本机随机生成）。
 > 上述凭据只存在于本机，**不随代码发布**；上线服务器时必须全部更换。
+
+## GitHub Pages 公网演示（静态演示版）
+
+启用方式见 [分支管理规范.md](分支管理规范.md)：在仓库 Settings → Pages 选择 `gh-pages` 分支后，
+访问 <https://visitor-citizen.github.io/Project-Application-Platform/>。
+
+GitHub Pages 只能托管静态文件，因此公网演示版是**纯前端 + 浏览器内 Mock API**：
+
+- 演示账号：`researcher` / `consultant` / `admin`，**任意密码**均可登录；
+- 数据由后端 `fixtures.json` 生成，保存在浏览器 `localStorage`，页面顶部可“重置演示数据”；
+- 覆盖门户、登录注册、科研工作台、申报书、智能问答、订单协同、管理后台等主要页面与操作；
+- 构建：`cd app/frontend && npm run build:demo`；本地预览：`npm run preview:demo`
+  （<http://127.0.0.1:4174/Project-Application-Platform/>）；
+- 正常构建 `npm run build` 不启用 Mock，仍调用真实 `/api/`，本地完整版不受影响。
+
+![GitHub Pages 演示版](screenshots/github-pages-demo.png)
 
 ## 日常使用
 
@@ -56,12 +73,18 @@
 科创项目申报辅助平台\
 ├─ README.md                  ← 本文件：总览与日常运维
 ├─ 本机部署手册.md             ← 逐节对照《服务器部署手册》的本机实现与偏差说明
+├─ 分支管理规范.md             ← main/develop/feature/release/hotfix 与 GitHub Pages 发布流程
 ├─ 验收报告.md                 ← 第 7 节验收的自动生成结果（18/18）
 ├─ 启动网站.cmd / 停止网站.cmd / 查看状态.cmd
-├─ app\                       ← 源码副本（未改动原有 app 代码）
+├─ app\                       ← 源码副本
 │  ├─ backend\                ← FastAPI：.venv、.env、app\、local_runtime\
 │  ├─ frontend\               ← Vue 3 + Vite：node_modules、dist\
+│  │  ├─ src\demo\            ← GitHub Pages 演示：Mock API（mock.js）与演示数据（data.json）
+│  │  ├─ scripts\             ← 演示数据生成、404.html/.nojekyll 后处理
+│  │  └─ .env.demo            ← 演示构建参数（VITE_DEMO、VITE_BASE）
 │  ├─ README.md / 业务说明.md / 服务器部署手册.md / .gitignore
+├─ .github\                   ← PR 模板（后续可放 Actions 工作流）
+├─ docs\ci\                   ← 可选的 GitHub Actions 发布示例
 ├─ config\
 │  └─ nginx.conf.template     ← 前端入口模板（静态 + /api 反代 + SPA 回退）
 ├─ scripts\
@@ -74,6 +97,9 @@
 │  ├─ 07-acceptance.ps1       ← 手册 §7 验收并生成报告
 │  ├─ 10-stop-all.ps1 / 11-status.ps1 / 12-start-all.ps1
 │  ├─ 13-switch-database.ps1  ← 演示库 / 正式库切换
+│  ├─ 14-setup-autostart.ps1  ← 登录自启与看门狗配置
+│  ├─ 15-watchdog.ps1 / 15-watchdog-loop.ps1 ← 看门狗检查与常驻循环
+│  ├─ 16-remove-autostart.ps1 ← 取消自启
 │  ├─ deploy-all.ps1          ← 一键按 1→7 顺序部署
 │  ├─ gen_cert.py             ← 本机自签名证书
 │  └─ lib\common.ps1          ← 目录、端口、进程托管、盘符映射等公共函数
@@ -168,8 +194,11 @@ Get-Content runtime\logs\postgres.log -Tail 50
 
 > 详细的分步记录、实际命令输出与偏差说明见 [本机部署手册.md](本机部署手册.md)。
 
-## 发布到 GitHub
+## 发布到 GitHub 与版本管理
 
 - 仓库：<https://github.com/Visitor-citizen/Project-Application-Platform>（公开）
 - 根目录 `.gitignore` 已排除 `runtime\`、`app\backend\.env`、`.venv`、`node_modules`、`dist`、日志、证书与数据库等本机内容。
+- 分支模型与发布流程见 [分支管理规范.md](分支管理规范.md)：`main` 稳定发布、`develop` 集成、`feature/*` 开发、
+  `release/*` 发布准备、`hotfix/*` 紧急修复、`gh-pages` 静态演示站。
 - 更新后推送：`git add -A` → `git commit -m "更新说明"` → `git push`。
+- 公网演示更新：重新执行 `cd app/frontend && npm run build:demo`，把 `dist\` 内容提交到 `gh-pages` 分支。

@@ -3,6 +3,8 @@ import { ref, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { api } from './api';
 import { mutate, roleHome, user, resource, say } from './ui';
+import { IS_DEMO } from './demo/flag';
+const demo = IS_DEMO;
 const route = useRoute(),
   router = useRouter(),
   register = computed(() => route.path === '/register');
@@ -56,6 +58,9 @@ async function submit() {
 <template>
   <form class="auth panel" @submit.prevent="submit">
     <h1 class="heading">{{ register ? '注册账号' : '登录工作台' }}</h1>
+    <p v-if="demo" class="muted" style="font-size: 13px; line-height: 1.7; margin: 0 0 12px">
+      演示账号：researcher / consultant / admin，任意密码即可登录；数据仅保存在本机浏览器。
+    </p>
     <label v-if="!sms || register" class="field">
       账号
       <input v-model="username" required autocomplete="username" />
